@@ -5,6 +5,13 @@ This is also locally runnable through `nix run git+https://git.bartoosteen.nl/ac
 
 <!-- towncrier release notes start -->
 
+# fj-nix-auto-review 1.2.0 (2026-12-28)
+
+## Features
+
+- Added an `auto_merge` flag that automatically merges a PR with diff when checks pass and the review was approved.
+
+
 # fj-nix-auto-review 1.1.0 (2026-12-27)
 
 ## Features
