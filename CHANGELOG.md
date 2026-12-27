@@ -5,6 +5,15 @@ This is also locally runnable through `nix run git+https://git.bartoosteen.nl/ac
 
 <!-- towncrier release notes start -->
 
+# fj-nix-auto-review 1.0.1 (2026-12-27)
+
+## Misc
+
+- Added changelogs
+- Fixed fields being incorrectly marked as "`required`".
+- Renamed `additional-flags` -> `additional_flags`.
+
+
 # fj-nix-auto-review 1.0.0 (2026-12-27)
 
 ## Features

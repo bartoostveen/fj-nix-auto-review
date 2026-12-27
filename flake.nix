@@ -110,6 +110,7 @@
             default = pkgs.writeShellApplication {
               name = "review-pr";
               text = builtins.readFile ./bin/review-pr.sh;
+              passthru.version = "1.0.1";
               runtimeInputs = [
                 pkgs.bash
                 pkgs.coreutils
