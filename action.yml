@@ -1,0 +1,105 @@
+name: fj-nix-auto-review
+description: Small action that does roughly the same as nixpkgs-review
+author: Bart Oostveen
+inputs:
+  remote:
+    description: Git remote pointing at Forgejo
+    default: origin
+    required: true
+  jobs:
+    description: Maximum number of parallel builds
+    default: ""
+    required: true
+  pr:
+    description: The PR number to review, falls back to github.event.pull_request.number
+    required: false
+  post:
+    description: Whether to send the review result as comment
+    default: "true"
+    required: true
+  review:
+    description: Whether to send the review result as approval/requested changes, implies post=true
+    default: "true"
+    required: true
+  api_key:
+    description: API key to use for sending the review, falls back to FORGEJO_TOKEN
+    required: false
+  additional-flags:
+    description: Additional flags to pass to `review-pr`
+    default: ""
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Run review
+      shell: bash
+      env:
+        API_KEY: ${{ inputs.api_key }}
+        PR: ${{ inputs.pr || github.event.pull_request.number }}
+        REMOTE: ${{ inputs.remote }}
+        JOBS: ${{ inputs.jobs }}
+        POST: ${{ inputs.post }}
+        REVIEW: ${{ inputs.review }}
+        ADDITIONAL_FLAGS: ${{ inputs.additional-flags }}
+      run: |
+        if [[ -z "$PR" ]]; then
+          echo "::error::No PR number: set the 'pr' input or run on a pull_request event"
+          exit 1
+        fi
+
+        token="${API_KEY:-${FORGEJO_TOKEN:-}}"
+        if [[ -z "$token" && ( "$POST" == "true" || "$REVIEW" == "true" ) ]]; then
+          echo "::error::Posting requires the 'api_key' input or FORGEJO_TOKEN"
+          exit 1
+        fi
+
+        if [[ -n "$token" ]]; then
+          host="${FORGEJO_SERVER_URL#https://}"
+          host="${host#http://}"
+          host="${host%%/*}"
+          keys_dir="${XDG_DATA_HOME:-$HOME/.local/share}/forgejo-cli"
+          keys_file="$keys_dir/keys.json"
+          mkdir -p "$keys_dir"
+
+          backup=""
+          if [[ -e "$keys_file" ]]; then
+            backup="$(mktemp "$keys_dir/keys.json.bak.XXXXXX")"
+            mv -f "$keys_file" "$backup"
+          fi
+
+          restore_keys() {
+            if [[ -n "$backup" ]]; then
+              mv -f "$backup" "$keys_file"
+            else
+              rm -f "$keys_file"
+            fi
+          }
+          trap restore_keys EXIT
+
+          # Subshell keeps the umask from affecting the rest of the step
+          (
+            umask 077
+            TOKEN="$token" jq -n --arg host "$host" \
+              '{hosts: {($host): {token: env.TOKEN}}}' \
+              > "$keys_file"
+          )
+        fi
+
+        args=("$PR" --no-shell --remote "$REMOTE" --print-result)
+
+        if [[ -n "$JOBS" ]]; then
+          args+=(--jobs "$JOBS")
+        fi
+
+        if [[ "$POST" == "true" ]]; then
+          args+=(--post)
+        fi
+        if [[ "$REVIEW" == "true" ]]; then
+          args+=(--review)
+        fi
+
+        # Split on whitespace, without glob expansion
+        read -r -d '' -a extra <<< "$ADDITIONAL_FLAGS" || true
+        args+=("${extra[@]}")
+
+        nix run "$GITHUB_ACTION_PATH" -- "${args[@]}"
