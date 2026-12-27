@@ -10,6 +10,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          fetch-depth: 2 # For release note generation
       - uses: actions/setup-home@e950d3581f34e9d361ee89522c9beea530d19bca # v1
         with:
           gpg-privkey: ${{ secrets.GPG_PRIVKEY }}
