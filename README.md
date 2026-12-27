@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0 # required, the action must be able to find the merge-base commit
-      - uses: https://git.bartoostveen.nl/actions/fj-nix-auto-review@9751db53682fb27f33ba6acfbff768bda21d76bb # v1.0.0
+      - uses: https://git.bartoostveen.nl/actions/fj-nix-auto-review # TODO: pin version
 ```
 
 <!-- action-docs-header source="action.yml" -->
