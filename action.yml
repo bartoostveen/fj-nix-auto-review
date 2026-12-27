@@ -28,6 +28,10 @@ inputs:
     description: Enable auto-merge if the review approves the PR, implies review=true
     default: "false"
     required: false
+  auto_merge_require_diff:
+    description: Whether to require a diff of at least one (non-additional) package for auto_merge to take effect
+    default: "true"
+    required: false
   api_key:
     description: API key to use for sending the review, falls back to FORGEJO_TOKEN
     required: false
@@ -50,6 +54,7 @@ runs:
         REVIEW: ${{ inputs.review }}
         ADDITIONAL_FLAGS: ${{ inputs.additional_flags }}
         AUTO_MERGE: ${{ inputs.auto_merge }}
+        AUTO_MERGE_REQUIRE_DIFF: ${{ inputs.auto_merge_require_diff }}
       run: |
         if [[ -z "$PR" ]]; then
           echo "::error::No PR number: set the 'pr' input or run on a pull_request event"
@@ -117,6 +122,10 @@ runs:
 
         if [[ "$AUTO_MERGE" == "true" ]]; then
           args+=(--auto-merge)
+        fi
+
+        if [[ "$AUTO_MERGE_REQUIRE_DIFF" == "true" ]]; then
+          args+=(--auto-merge-require-diff)
         fi
 
         # Split on whitespace, without glob expansion

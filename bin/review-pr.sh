@@ -60,19 +60,20 @@ request, report the results, and open a shell with the built packages.
 Provide a PR number, or both --base and --head.
 
 Options:
-  -r, --remote REMOTE     Git remote pointing at Forgejo (default: origin)
-  -s, --system SYSTEM     System to evaluate (default: the current system)
-  -a, --attr ATTR         Flake attribute to evaluate (default: hydraJobs.<system>)
-  -j, --jobs N            Maximum number of parallel builds (default: nproc)
-      --base REF          Override the base git ref
-      --head REF          Override the head git ref
-      --additional-package PKG  Additional package to build (repeatable)
-      --print-result      Print the Markdown report
-      --post              Post the report on the PR as a review comment
-      --review            Post the report as an approval or a change request
-      --auto-merge        If approving, merge once checks succeed (implies --review)
-      --no-shell          Don't open a shell with the built packages
-  -h, --help              Show this help
+  -r, --remote REMOTE            Git remote pointing at Forgejo (default: origin)
+  -s, --system SYSTEM            System to evaluate (default: the current system)
+  -a, --attr ATTR                Flake attribute to evaluate (default: hydraJobs.<system>)
+  -j, --jobs N                   Maximum number of parallel builds (default: nproc)
+      --base REF                 Override the base git ref
+      --head REF                 Override the head git ref
+      --additional-package PKG   Additional package to build (repeatable)
+      --print-result             Print the Markdown report
+      --post                     Post the report on the PR as a review comment
+      --review                   Post the report as an approval or a change request
+      --auto-merge               If approving, merge once checks succeed (implies --review)
+      --auto-merge-require-diff  Whether to require a diff of at least one (non-additional) package for auto-merge to take effect
+      --no-shell                 Don't open a shell with the built packages
+  -h, --help                     Show this help
 
 Exits with status 1 if anything failed to evaluate or build.
 EOF
@@ -81,7 +82,7 @@ EOF
 pr="" remote=origin system="" attr="" jobs="$(nproc)"
 base_override="" head_override=""
 additional_packages=()
-print_result=0 post=0 review=0 auto_merge=0 shell=1
+print_result=0 post=0 review=0 auto_merge=0 auto_merge_require_diff=0 shell=1
 command_line="review-pr${*:+ $*}"
 
 while (( $# > 0 )); do
@@ -98,6 +99,7 @@ while (( $# > 0 )); do
     --post) post=1 ;;
     --review) review=1 post=1 ;;
     --auto-merge) auto_merge=1 review=1 post=1 ;;
+    --auto-merge-require-diff) auto_merge_require_diff=1 ;;
     --no-shell) shell=0 ;;
     -*) die "unknown option: $1" ;;
     *)
@@ -324,7 +326,7 @@ if (( post )); then
 
   if (( auto_merge )) && [[ "$event" == APPROVED ]]; then
     # Count changed derivations only, so --additional-package doesn't count.
-    if (( $(jq '.build | length' "$eval_json") == 0 )); then
+    if (( auto_merge_require_diff )) && (( $(jq '.build | length' "$eval_json") == 0 )); then
       printf 'Not auto-merging PR #%s: there is no diff (no changed derivations to build).\n' "$pr" >&2
     else
       repo_json="$(forgejo_api GET "")" ||

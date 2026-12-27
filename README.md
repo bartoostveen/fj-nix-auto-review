@@ -31,17 +31,18 @@ jobs:
 
 ## Inputs
 
-| name               | description                                                                        | required | default  |
-| ------------------ | ---------------------------------------------------------------------------------- | -------- | -------- |
-| `remote`           | Git remote pointing at Forgejo                                                     | `true`   | `origin` |
-| `jobs`             | Maximum number of parallel builds                                                  | `false`  | `""`     |
-| `attr`             | Flake attribute to evaluate (default: hydraJobs.${builtins.currentSystem})         | `false`  | `""`     |
-| `pr`               | The PR number to review, falls back to github.event.pull_request.number            | `false`  | `""`     |
-| `post`             | Whether to send the review result as comment                                       | `true`   | `true`   |
-| `review`           | Whether to send the review result as approval/requested changes, implies post=true | `true`   | `true`   |
-| `auto_merge`       | Enable auto-merge if the review approves the PR, implies review=true               | `false`  | `false`  |
-| `api_key`          | API key to use for sending the review, falls back to FORGEJO_TOKEN                 | `false`  | `""`     |
-| `additional_flags` | Additional flags to pass to `review-pr`                                            | `false`  | `""`     |
+| name                      | description                                                                                      | required | default  |
+| ------------------------- | ------------------------------------------------------------------------------------------------ | -------- | -------- |
+| `remote`                  | Git remote pointing at Forgejo                                                                   | `true`   | `origin` |
+| `jobs`                    | Maximum number of parallel builds                                                                | `false`  | `""`     |
+| `attr`                    | Flake attribute to evaluate (default: hydraJobs.${builtins.currentSystem})                       | `false`  | `""`     |
+| `pr`                      | The PR number to review, falls back to github.event.pull_request.number                          | `false`  | `""`     |
+| `post`                    | Whether to send the review result as comment                                                     | `true`   | `true`   |
+| `review`                  | Whether to send the review result as approval/requested changes, implies post=true               | `true`   | `true`   |
+| `auto_merge`              | Enable auto-merge if the review approves the PR, implies review=true                             | `false`  | `false`  |
+| `auto_merge_require_diff` | Whether to require a diff of at least one (non-additional) package for auto_merge to take effect | `false`  | `true`   |
+| `api_key`                 | API key to use for sending the review, falls back to FORGEJO_TOKEN                               | `false`  | `""`     |
+| `additional_flags`        | Additional flags to pass to `review-pr`                                                          | `false`  | `""`     |
 
 <!-- action-docs-inputs source="action.yml" -->
 
