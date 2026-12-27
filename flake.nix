@@ -129,10 +129,10 @@
             review-pr = self'.packages.default;
             towncrier-build = pkgs.writeShellApplication {
               name = "towncrier-build";
-              runtimeInputs = [ pkgs.python314Packages.towncrier ];
+              runtimeInputs = [ pkgs.python3Packages.towncrier ];
               text = ''
                 version=$(nix eval --raw .#default.version)
-                towncrier build --version "$version" --yes "$@"
+                towncrier build --version "$version" --yes --date "$(date +%Y-%m-%d)" "$@"
               '';
             };
             get-changelog = pkgs.writeShellApplication {
@@ -156,7 +156,7 @@
                 version=$(nix eval --raw .#default.version)
                 git add .
                 git commit -m "chore: Release $version"
-                git tag "v$version" -m "Release $version"
+                git tag "v$version" -m "Release $version" "$@"
                 git show
               '';
             };
@@ -166,7 +166,7 @@
             packages = [
               action-docs
               markdownlint-cli2
-              pkgs.python314Packages.towncrier
+              pkgs.python3Packages.towncrier
               self'.packages.tag-release
             ];
           };
