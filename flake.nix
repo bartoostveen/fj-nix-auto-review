@@ -35,6 +35,7 @@
         {
           pkgs,
           inputs',
+          self',
           ...
         }:
 
@@ -52,7 +53,14 @@
             programs.nixfmt.enable = true;
             programs.deadnix.enable = true;
             programs.yamlfmt.enable = true;
-
+            programs.prettier = {
+              enable = true;
+              excludes = [
+                "*.yml"
+                "*.yaml"
+                "CHANGELOG.md"
+              ];
+            };
             programs.actionlint.enable = true;
             settings.formatter.actionlint.options = [
               "-config-file"
@@ -98,30 +106,68 @@
             };
           };
 
-          packages.default = pkgs.writeShellApplication {
-            name = "review-pr";
-            text = builtins.readFile ./bin/review-pr.sh;
-            runtimeInputs = [
-              pkgs.bash
-              pkgs.coreutils
-              pkgs.curl
-              pkgs.forgejo-cli
-              pkgs.git
-              pkgs.gnused
-              pkgs.jq
-              pkgs.nix-eval-jobs
-            ];
-            derivationArgs.postCheck = ''
-              mkdir -p $out/share
-              cp --no-preserve all ${./share/review-pr-compare.jq} \
-                $out/share/review-pr-compare.jq
-            '';
+          packages = {
+            default = pkgs.writeShellApplication {
+              name = "review-pr";
+              text = builtins.readFile ./bin/review-pr.sh;
+              runtimeInputs = [
+                pkgs.bash
+                pkgs.coreutils
+                pkgs.curl
+                pkgs.forgejo-cli
+                pkgs.git
+                pkgs.gnused
+                pkgs.jq
+                pkgs.nix-eval-jobs
+              ];
+              derivationArgs.postCheck = ''
+                mkdir -p $out/share
+                cp --no-preserve all ${./share/review-pr-compare.jq} \
+                  $out/share/review-pr-compare.jq
+              '';
+            };
+            review-pr = self'.packages.default;
+            towncrier-build = pkgs.writeShellApplication {
+              name = "towncrier-build";
+              runtimeInputs = [ pkgs.python314Packages.towncrier ];
+              text = ''
+                version=$(nix eval --raw .#default.version)
+                towncrier build --version "$version" --yes "$@"
+              '';
+            };
+            get-changelog = pkgs.writeShellApplication {
+              name = "get-changelog";
+              runtimeInputs = [
+                pkgs.coreutils
+                pkgs.git
+              ];
+              text = ''
+                git diff HEAD~ HEAD -- CHANGELOG.md | grep '^[+]' | sed 's/^+//' | tail -n +3
+              '';
+            };
+            tag-release = pkgs.writeShellApplication {
+              name = "tag-release";
+              runtimeInputs = [
+                pkgs.git
+                self'.packages.towncrier-build
+              ];
+              text = ''
+                towncrier-build
+                version=$(nix eval --raw .#default.version)
+                git add .
+                git commit -m "chore: Release $version"
+                git tag "v$version" -m "Release $version"
+                git show
+              '';
+            };
           };
 
           devShells.default = pkgs.mkShell {
             packages = [
               action-docs
               markdownlint-cli2
+              pkgs.python314Packages.towncrier
+              self'.packages.tag-release
             ];
           };
         };

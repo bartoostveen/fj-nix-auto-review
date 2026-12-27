@@ -18,12 +18,17 @@ jobs:
         run: |
           mkdir -p dist/release
           cp action.yml dist/release/
+          nix run .#get-changelog > dist/CHANGELOG.md
+          echo "Changelogs:"
+          echo
+          cat dist/CHANGELOG.md
       - name: create release
         id: release
         uses: bart/forgejo-release@74bd5d3064257c896a1499ddcf18ac1161189d47 # v2
         with:
           direction: upload
           gpg-private-key: ${{ secrets.GPG_PRIVKEY }}
+          release-notes-file: dist/CHANGELOG.md
       - name: update rolling (v*) tag
         run: |
           TAG_NAME="${{ github.ref_name }}"

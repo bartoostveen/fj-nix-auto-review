@@ -1,0 +1,4 @@
+[tool.towncrier]
+name = "fj-nix-auto-review"
+directory = "changelog.d"
+filename = "CHANGELOG.md"
