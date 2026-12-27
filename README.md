@@ -14,12 +14,12 @@ This is also locally runnable through `nix run git+https://git.bartoosteen.nl/ac
 | name               | description                                                                        | required | default  |
 | ------------------ | ---------------------------------------------------------------------------------- | -------- | -------- |
 | `remote`           | Git remote pointing at Forgejo                                                     | `true`   | `origin` |
-| `jobs`             | Maximum number of parallel builds                                                  | `true`   | `""`     |
+| `jobs`             | Maximum number of parallel builds                                                  | `false`  | `""`     |
 | `pr`               | The PR number to review, falls back to github.event.pull_request.number            | `false`  | `""`     |
 | `post`             | Whether to send the review result as comment                                       | `true`   | `true`   |
 | `review`           | Whether to send the review result as approval/requested changes, implies post=true | `true`   | `true`   |
 | `api_key`          | API key to use for sending the review, falls back to FORGEJO_TOKEN                 | `false`  | `""`     |
-| `additional_flags` | Additional flags to pass to `review-pr`                                            | `true`   | `""`     |
+| `additional_flags` | Additional flags to pass to `review-pr`                                            | `false`  | `""`     |
 
 <!-- action-docs-inputs source="action.yml" -->
 

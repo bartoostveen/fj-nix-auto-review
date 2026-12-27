@@ -9,7 +9,7 @@ inputs:
   jobs:
     description: Maximum number of parallel builds
     default: ""
-    required: true
+    required: false
   pr:
     description: The PR number to review, falls back to github.event.pull_request.number
     required: false
@@ -27,7 +27,7 @@ inputs:
   additional_flags:
     description: Additional flags to pass to `review-pr`
     default: ""
-    required: true
+    required: false
 runs:
   using: composite
   steps:
