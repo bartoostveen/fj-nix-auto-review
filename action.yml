@@ -10,6 +10,9 @@ inputs:
     description: Maximum number of parallel builds
     default: ""
     required: false
+  attr:
+    description: "Flake attribute to evaluate (default: hydraJobs.${builtins.currentSystem})"
+    required: false
   pr:
     description: The PR number to review, falls back to github.event.pull_request.number
     required: false
@@ -38,6 +41,7 @@ runs:
         PR: ${{ inputs.pr || github.event.pull_request.number }}
         REMOTE: ${{ inputs.remote }}
         JOBS: ${{ inputs.jobs }}
+        ATTR: ${{ inputs.attr }}
         POST: ${{ inputs.post }}
         REVIEW: ${{ inputs.review }}
         ADDITIONAL_FLAGS: ${{ inputs.additional_flags }}
@@ -89,6 +93,10 @@ runs:
 
         if [[ -n "$JOBS" ]]; then
           args+=(--jobs "$JOBS")
+        fi
+
+        if [[ -n "$ATTR" ]]; then
+          args+=(--attr "$ATTR")
         fi
 
         if [[ "$POST" == "true" ]]; then

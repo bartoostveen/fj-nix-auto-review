@@ -35,6 +35,7 @@ jobs:
 | ------------------ | ---------------------------------------------------------------------------------- | -------- | -------- |
 | `remote`           | Git remote pointing at Forgejo                                                     | `true`   | `origin` |
 | `jobs`             | Maximum number of parallel builds                                                  | `false`  | `""`     |
+| `attr`             | Flake attribute to evaluate (default: hydraJobs.${builtins.currentSystem})         | `false`  | `""`     |
 | `pr`               | The PR number to review, falls back to github.event.pull_request.number            | `false`  | `""`     |
 | `post`             | Whether to send the review result as comment                                       | `true`   | `true`   |
 | `review`           | Whether to send the review result as approval/requested changes, implies post=true | `true`   | `true`   |
