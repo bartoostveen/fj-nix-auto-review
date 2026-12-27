@@ -5,6 +5,13 @@ This is also locally runnable through `nix run git+https://git.bartoosteen.nl/ac
 
 <!-- towncrier release notes start -->
 
+# fj-nix-auto-review 1.2.1 (2026-12-28)
+
+## Features
+
+- Added a `auto_merge_require_diff` input flag that, when set, requires at least one changed derivation before auto-merging after approval.
+
+
 # fj-nix-auto-review 1.2.0 (2026-12-28)
 
 ## Features
