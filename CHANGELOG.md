@@ -5,6 +5,13 @@ This is also locally runnable through `nix run git+https://git.bartoosteen.nl/ac
 
 <!-- towncrier release notes start -->
 
+# fj-nix-auto-review 1.1.0 (2026-12-27)
+
+## Features
+
+- Added `attr` input which specifies what flake output to evaluate for the review process.
+
+
 # fj-nix-auto-review 1.0.2 (2026-12-27)
 
 ## Misc
