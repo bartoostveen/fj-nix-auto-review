@@ -24,7 +24,7 @@ inputs:
   api_key:
     description: API key to use for sending the review, falls back to FORGEJO_TOKEN
     required: false
-  additional-flags:
+  additional_flags:
     description: Additional flags to pass to `review-pr`
     default: ""
     required: true
@@ -40,7 +40,7 @@ runs:
         JOBS: ${{ inputs.jobs }}
         POST: ${{ inputs.post }}
         REVIEW: ${{ inputs.review }}
-        ADDITIONAL_FLAGS: ${{ inputs.additional-flags }}
+        ADDITIONAL_FLAGS: ${{ inputs.additional_flags }}
       run: |
         if [[ -z "$PR" ]]; then
           echo "::error::No PR number: set the 'pr' input or run on a pull_request event"
