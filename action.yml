@@ -24,6 +24,10 @@ inputs:
     description: Whether to send the review result as approval/requested changes, implies post=true
     default: "true"
     required: true
+  auto_merge:
+    description: Enable auto-merge if the review approves the PR, implies review=true
+    default: "false"
+    required: false
   api_key:
     description: API key to use for sending the review, falls back to FORGEJO_TOKEN
     required: false
@@ -45,10 +49,15 @@ runs:
         POST: ${{ inputs.post }}
         REVIEW: ${{ inputs.review }}
         ADDITIONAL_FLAGS: ${{ inputs.additional_flags }}
+        AUTO_MERGE: ${{ inputs.auto_merge }}
       run: |
         if [[ -z "$PR" ]]; then
           echo "::error::No PR number: set the 'pr' input or run on a pull_request event"
           exit 1
+        fi
+
+        if [[ "$AUTO_MERGE" == "true" ]]; then
+          REVIEW=true
         fi
 
         token="${API_KEY:-${FORGEJO_TOKEN:-}}"
@@ -104,6 +113,10 @@ runs:
         fi
         if [[ "$REVIEW" == "true" ]]; then
           args+=(--review)
+        fi
+
+        if [[ "$AUTO_MERGE" == "true" ]]; then
+          args+=(--auto-merge)
         fi
 
         # Split on whitespace, without glob expansion

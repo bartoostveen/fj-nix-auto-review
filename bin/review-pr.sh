@@ -47,7 +47,7 @@ forgejo_api() {
   [[ -z "$token" ]] || args+=(-H "Authorization: token $token")
   [[ "$method" != POST ]] || args+=(-H "Content-Type: application/json" --data-binary @-)
 
-  curl "${args[@]}" "https://$host/api/v1/repos/$repo/$path"
+  curl "${args[@]}" "https://$host/api/v1/repos/$repo${path:+/$path}"
 }
 
 usage() {
@@ -70,6 +70,7 @@ Options:
       --print-result      Print the Markdown report
       --post              Post the report on the PR as a review comment
       --review            Post the report as an approval or a change request
+      --auto-merge        If approving, merge once checks succeed (implies --review)
       --no-shell          Don't open a shell with the built packages
   -h, --help              Show this help
 
@@ -80,7 +81,7 @@ EOF
 pr="" remote=origin system="" attr="" jobs="$(nproc)"
 base_override="" head_override=""
 additional_packages=()
-print_result=0 post=0 review=0 shell=1
+print_result=0 post=0 review=0 auto_merge=0 shell=1
 command_line="review-pr${*:+ $*}"
 
 while (( $# > 0 )); do
@@ -96,6 +97,7 @@ while (( $# > 0 )); do
     --print-result) print_result=1 ;;
     --post) post=1 ;;
     --review) review=1 post=1 ;;
+    --auto-merge) auto_merge=1 review=1 post=1 ;;
     --no-shell) shell=0 ;;
     -*) die "unknown option: $1" ;;
     *)
@@ -110,7 +112,7 @@ done
 [[ -n "$pr" || ( -n "$base_override" && -n "$head_override" ) ]] ||
   die "provide a PR number, or both --base and --head"
 [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || die "--jobs must be a positive integer"
-[[ -n "$pr" ]] || (( !post )) || die "--post and --review require a PR number"
+[[ -n "$pr" ]] || (( !post )) || die "--post, --review and --auto-merge require a PR number"
 
 system=${system:-$(nix-instantiate --strict --raw --eval -E 'builtins.currentSystem')}
 attr=${attr:-hydraJobs.$system}
@@ -319,6 +321,25 @@ if (( post )); then
     '{event: $event, commit_id: $commit, body: $body}')"
   response="$(forgejo_api POST "pulls/$pr/reviews" <<<"$payload")" ||
     die "failed to post the review on PR #$pr: $response"
+
+  if (( auto_merge )) && [[ "$event" == APPROVED ]]; then
+    # Count changed derivations only, so --additional-package doesn't count.
+    if (( $(jq '.build | length' "$eval_json") == 0 )); then
+      printf 'Not auto-merging PR #%s: there is no diff (no changed derivations to build).\n' "$pr" >&2
+    else
+      repo_json="$(forgejo_api GET "")" ||
+        die "failed to fetch the repository settings: $repo_json"
+      style="$(jq -er '.default_merge_style' <<<"$repo_json")" ||
+        die "the repository reports no default merge style"
+
+      printf 'Scheduling auto-merge of PR #%s (%s)...\n' "$pr" "$style" >&2
+      # head_commit_id makes Forgejo refuse if the PR moved since it was built.
+      payload="$(jq -cn --arg style "$style" --arg commit "$head_sha" \
+        '{Do: $style, head_commit_id: $commit, merge_when_checks_succeed: true}')"
+      response="$(forgejo_api POST "pulls/$pr/merge" <<<"$payload")" ||
+        die "failed to auto-merge PR #$pr: $response"
+    fi
+  fi
 fi
 
 if (( shell && ${#paths[@]} > 0 )) && [[ -t 0 && -t 1 ]]; then
